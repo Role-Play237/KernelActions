@@ -5,7 +5,7 @@
       "vendor": "xiaomi",
       "name": "mayuri-ksun",
       "defconfig": "ruby_user_defconfig",
-      "extraConfig": "vendor/bbr.config vendor/noop.config vendor/lru.config vendor/kernelsu.config vendor/susfs.config", 
+      "extraConfig": "vendor/bbr.config vendor/noop.config vendor/kernelsu.config",
       "repo": "https://github.com/Role-Play237/android_kernel_xiaomi_ruby",
       "branch": "12.1"
     },

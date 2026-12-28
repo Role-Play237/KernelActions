@@ -70,7 +70,7 @@ jobs:
           >> $GITHUB_OUTPUT
       - if: ${{ env.ccache == 'true' }}
         name: Cache ccache files
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           key: >-
             ccache-${{ env.KERNEL_DEVICE_VENDOR }}-${{ env.KERNEL_DEVICE }}-${{
@@ -167,6 +167,7 @@ jobs:
       - env:
           THREAD: $(nproc --all)
           params: ${{ toJSON(matrix.repos.params) }}
+          toolchains: ${{ toJSON(matrix.repos.toolchains) }}
         id: generate-args
         name: Set args
         run: >
@@ -272,26 +273,16 @@ jobs:
           arch: ${{ steps.generate-args.outputs.ARCH }}
           args: ${{ steps.generate-args.outputs.args }}
         name: Make defconfig and merge fragments
-        run: >
+        run: |
           # 1. Создаем базовый .config, используя DEFCONFIG_NAME (в $OUT_DIR)
-
-          echo "--- 1/3: Running make ${{ env.DEFCONFIG_NAME }} ---"
-
+          echo "--- 1/4: Running make ${{ env.DEFCONFIG_NAME }} ---"
           make ${{ env.args }} ${{ env.DEFCONFIG_NAME }}
 
+          # Проверяем, есть ли дополнительные конфиги для объединения, и что они не отключены
+          if [[ -n "${{ env.EXTRA_CONFIG_NAME }}" && "${{ env.EXTRA_CONFIG_NAME }}" != "disabled" ]]; then
+            echo "--- 2/4: Merging Configuration Fragments: ${{ env.EXTRA_CONFIG_NAME }} ---"
 
-          # Проверяем, есть ли дополнительные конфиги для объединения, и что они
-          не отключены
-
-          if [[ -n "${{ env.EXTRA_CONFIG_NAME }}" && "${{ env.EXTRA_CONFIG_NAME
-          }}" != "disabled" ]]; then
-            
-            echo "--- 2/3: Merging Configuration Fragments: ${{ env.EXTRA_CONFIG_NAME }} ---"
-            
-            # KERNEL_NAME — это текущая рабочая директория
             MERGE_SCRIPT="./scripts/kconfig/merge_config.sh"
-            
-            # Проверка наличия утилиты merge_config.sh
             if [ ! -f "$MERGE_SCRIPT" ]; then
               echo "ERROR: merge_config.sh not found in scripts/kconfig/. Cannot merge fragments." >&2
               exit 1
@@ -299,14 +290,17 @@ jobs:
 
             # Копируем .config из OUT_DIR в текущую директорию (корень ядра)
             cp ${{ env.OUT_DIR }}/.config ./.config
-            
-            # Выполняем объединение конфигураций (ключ -м сохраняет текущий .config)
+
+            # Выполняем объединение конфигураций (ключ -m сохраняет текущий .config без olddefconfig)
             $MERGE_SCRIPT -m .config ${{ env.EXTRA_CONFIG_NAME }}
-            
-            # Копируем обновленный .config обратно в OUT_DIR для этапа сборки
-            cp ./.config ${{ env.OUT_DIR }}/.config
-            
-            echo "--- 3/3: Configuration merge complete ---"
+
+            # Копируем обновленный .config обратно в OUT_DIR и удаляем временный из корня ядра
+            mv ./.config ${{ env.OUT_DIR }}/.config
+
+            echo "--- 3/4: Running olddefconfig to resolve dependencies ---"
+            make ${{ env.args }} olddefconfig
+
+            echo "--- 4/4: Configuration merge complete ---"
           else
             echo "No extra config fragments specified or they are disabled. Skipping merge."
           fi
@@ -505,7 +499,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - id: generate-matrix
         name: Generate Matrix from config
         run: |
