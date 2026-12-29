@@ -1,4 +1,4 @@
-# Linux 4.19.191-g2ff700758cf0
+# Linux 4.19.191-g2ff700758cf0 and 4.19.325
 Redmi Note 12 Pro (5G)
 # Build script for non-gki device
 
