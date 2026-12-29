@@ -11,7 +11,7 @@
     },
     "output_image": "Image.gz-dtb",
     "use_python2": false,
-    "additional_script_link": "https://raw.githubusercontent.com/Role-Play237/KernelActions/main/scripts/xiaomi_ruby/powersave-2.4.1.sh",
+    "additional_script_link": "https://raw.githubusercontent.com/Role-Play237/KernelActions_android_kernel_xiaomi_ruby/main/scripts/xiaomi_ruby/powersave-2.4.1.sh",
     "additional_post_script_link": "disabled",
     "kp": {
       "use": false,
