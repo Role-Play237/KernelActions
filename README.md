@@ -1,4 +1,5 @@
 # Linux 4.19.191-g2ff700758cf0
+Redmi Note 12 Pro (5G)
 # Build script for non-gki device
 
 This build script inspired from wodanesdag with some optimization and feature like release, patch kp and more.
